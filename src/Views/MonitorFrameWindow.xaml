@@ -1,0 +1,64 @@
+<Window SnapsToDevicePixels="True" FontFamily="{StaticResource AppCjkFont}"
+        x:Class="Ether.Views.MonitorFrameWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="{x:Null}"
+        Topmost="True"
+        ShowActivated="False"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize">
+    <Window.Resources>
+        <ResourceDictionary Source="../Resources/OverlayPalette.xaml"/>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition x:Name="TopTools" Height="34"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition x:Name="BottomTools" Height="0"/>
+        </Grid.RowDefinitions>
+
+        <Border x:Name="Toolbar" Grid.Row="0"
+                HorizontalAlignment="Left"
+                Background="#FA151C29"
+                BorderBrush="#0A84FF"
+                BorderThickness="1.2"
+                CornerRadius="9,9,0,0"
+                Padding="10,4">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse x:Name="StateDot" Width="7" Height="7" Fill="{StaticResource IosGreenBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="StatusText"
+                           Text="监控中" Width="74" TextTrimming="CharacterEllipsis"
+                           Foreground="#FFFFFF"
+                           FontFamily="{StaticResource AppCjkFont}"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0"/>
+                <Button x:Name="InputChoice" MinWidth="72" Content="截图 ▾" Visibility="Collapsed" ToolTip="字幕原文来源"
+                        Style="{StaticResource OverlayAction}" FontSize="12" Padding="7,2" Margin="0,0,5,0" Click="InputChoice_Click"/>
+                <Button x:Name="LanguageButton" MinWidth="79" Content="自动 ▾" ToolTip="字幕翻译方向" Style="{StaticResource OverlayAction}" FontSize="12" Padding="7,2" Margin="0,0,5,0"/>
+                <Button x:Name="TriggerButton" Content="实时 ▾" ToolTip="字幕翻译时机" Style="{StaticResource OverlayAction}" FontSize="12" Padding="7,2" Margin="0,0,5,0"/>
+                <Border Width="1" Height="14" Background="#45C2D7F0" Margin="3,0,8,0"/>
+                <Button x:Name="CaptureButton" Content="翻译" MinWidth="58" Style="{StaticResource OverlayTranslate}"
+                        Padding="8,2" FontSize="12" Margin="0,0,5,0" Click="CaptureNow_Click"/>
+                <Button x:Name="PauseCapture" Style="{StaticResource OverlayAction}" Content="暂停" Click="Pause_Click" Padding="6,2" FontSize="12" Margin="0,0,4,0"/>
+                <Button x:Name="StopCapture" Style="{StaticResource OverlayStop}" Content="停止"
+                        BorderThickness="0"
+                        FontFamily="{StaticResource AppCjkFont}"
+                        FontSize="12"
+                        Padding="8,2"
+                        Cursor="Hand"
+                        Click="Stop_Click"/>
+            </StackPanel>
+        </Border>
+
+        <Border x:Name="CaptureOutline" HorizontalAlignment="Left" Grid.Row="1"
+                IsHitTestVisible="False"
+                BorderBrush="#CC0A84FF"
+                BorderThickness="1.8"
+                Background="{x:Null}"
+                CornerRadius="0"/>
+    </Grid>
+</Window>

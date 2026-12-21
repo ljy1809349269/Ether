@@ -1,0 +1,1236 @@
+<Window FontFamily="{StaticResource AppCjkFont}"
+        x:Class="Ether.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:product="clr-namespace:Ether"
+        Title="{x:Static product:App.DisplayName}"
+        Icon="pack://application:,,,/Assets/Icons/app.ico"
+        Width="580"
+        Height="650"
+        MinWidth="500"
+        MinHeight="470"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        Background="Transparent"
+        ResizeMode="CanResize">
+    <!-- With a full glass frame, a native caption bleeds through the custom header. -->
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0"
+                            CornerRadius="{StaticResource CardCorner}"
+                            GlassFrameThickness="-1"
+                            ResizeBorderThickness="6"
+                            UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="LibrarySearch" TargetType="TextBox" BasedOn="{StaticResource SearchField}">
+            <Setter Property="Width" Value="213"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="RootChrome"
+            RenderOptions.ClearTypeHint="Enabled"
+            Background="{DynamicResource IosGlassTintBrush}"
+            BorderBrush="{DynamicResource IosSpecularBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="{StaticResource CardCorner}"
+            SnapsToDevicePixels="True"
+            TextOptions.TextHintingMode="Fixed">
+
+        <Grid x:Name="InterfaceRoot">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="48"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto" MinHeight="19"/>
+                <RowDefinition Height="55"/>
+            </Grid.RowDefinitions>
+
+            <!-- Draggable title with the active model and appearance controls -->
+            <Border Grid.Row="0"
+                    Background="Transparent"
+                    CornerRadius="16,16,0,0"
+                    BorderBrush="{DynamicResource IosHairlineBrush}"
+                    BorderThickness="0"
+                    Padding="16,0"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid>
+                    <!-- Left Brand -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Image x:Name="BrandMark" Source="pack://application:,,,/Assets/Icons/brand_badge.png" Width="25" Height="25" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="PageTitle" Text="以太 Ether" ToolTip="{x:Static product:App.DisplayName}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    </StackPanel>
+
+                    <!-- Right Minimal Window Controls -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBox x:Name="HistorySearchBox" Style="{StaticResource LibrarySearch}" Visibility="{Binding Visibility,ElementName=HistoryView}"
+                                 Tag="搜索原文、译文或来源" AutomationProperties.Name="搜索历史" TextChanged="LibrarySearchChanged"/>
+                        <TextBox x:Name="VocabSearchBox" Style="{StaticResource LibrarySearch}" Visibility="{Binding Visibility,ElementName=VocabView}"
+                                 Tag="搜索生词、读音或释义" AutomationProperties.Name="搜索生词" TextChanged="LibrarySearchChanged"/>
+                        <TextBox x:Name="PreferenceQuery" Width="191" Tag="搜索设置" AutomationProperties.Name="搜索设置"
+                                 Style="{StaticResource LibrarySearch}" Visibility="{Binding Visibility,ElementName=SettingsView}" TextChanged="PreferenceQueryChanged"/>
+                        <Border Visibility="{Binding Visibility,ElementName=HomeView}" Background="{DynamicResource DockGlass}" CornerRadius="15" Height="29" Margin="0,0,7,0">
+                            <Button x:Name="HomeModel" Click="HomeModel_Click" AutomationProperties.Name="选择翻译模型">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource DockItem}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Visibility,ElementName=GuideLayer}" Value="Visible">
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <StackPanel Orientation="Horizontal" Margin="11,0">
+                                    <Ellipse Width="6" Height="6" Fill="{DynamicResource IosBlueBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="HomeModelLabel" FontSize="11.5" FontWeight="SemiBold" Text="模型 · 自动" Foreground="{DynamicResource TextPrimaryBrush}" MaxWidth="146" TextTrimming="CharacterEllipsis"/>
+                                    <Path Data="M0 0 L4 4 L8 0" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.3" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Border>
+                        <Button Style="{StaticResource DockItem}" Width="29" Height="29" ToolTip="切换深浅主题" AutomationProperties.Name="切换深浅主题" Click="ThemeToggle_Click" Margin="0,0,8,0">
+                            <Border Background="{DynamicResource DockGlass}" Width="29" Height="29" CornerRadius="15">
+                                <Path x:Name="ThemeGlyph" Data="{DynamicResource AppearanceGlyph}" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.4" Stretch="Uniform" Width="14" Height="14"/>
+                            </Border>
+                        </Button>
+                        <Button x:Name="MinimizeWindow" ToolTip="最小化到任务栏" AutomationProperties.Name="最小化到任务栏" Style="{StaticResource IosIconGhostButtonStyle}" Padding="7,5" Margin="0,0,2,0" Click="MinimizeWindow_Click">
+                            <Path Data="{StaticResource IconMinGeo}" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.5" Width="10" Height="10" Stretch="Uniform"/>
+                        </Button>
+                        <Button x:Name="CloseWindow" AutomationProperties.Name="{Binding ToolTip,RelativeSource={RelativeSource Self}}" Style="{StaticResource IosIconGhostButtonStyle}" Padding="7,5" Click="CloseApp_Click">
+                            <Path Data="{StaticResource IconCloseGeo}" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.5" Width="10" Height="10" Stretch="Uniform"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Content Area -->
+            <Grid Grid.Row="1" Margin="14,1,14,4">
+                <!-- 1. HOME VIEW -->
+                <Grid x:Name="HomeView" Visibility="Visible">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border x:Name="SceneStrip" Background="{DynamicResource SegmentTrack}" CornerRadius="10" Padding="3" Margin="0,0,0,8">
+                        <Grid>
+                            <Border x:Name="SceneThumb" CornerRadius="8" Background="{DynamicResource SegmentThumb}" HorizontalAlignment="Left">
+                                <Border.RenderTransform><TranslateTransform x:Name="SceneSlide"/></Border.RenderTransform>
+                            </Border>
+                            <UniformGrid x:Name="SceneBar" Rows="1" SizeChanged="SceneBar_SizeChanged" AutomationProperties.Name="翻译场景"/>
+                        </Grid>
+                    </Border>
+                    <Grid x:Name="TranslationWorkspace" Grid.Row="1" Grid.RowSpan="3">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="0"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid x:Name="QuickTools" Grid.Row="1" Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="SnipAction" MinWidth="128" MinHeight="34" Style="{StaticResource IosPrimaryTileStyle}" Click="TriggerSnip_Click" AutomationProperties.Name="截图翻译">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="9,0">
+                                <Path Data="{StaticResource IconSnipGeo}" Stroke="White" StrokeThickness="1.55" Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <TextBlock Text="截图翻译" Foreground="White" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="SnipKeyLabel" Text="Alt+S" Foreground="#F2FFFFFF" FontSize="11" VerticalAlignment="Center" Margin="6,1,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock x:Name="SelectionHotkeyLabel" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8,0"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5"/>
+                        <CheckBox x:Name="AutoSelection" Grid.Column="2" Content="自动划词" VerticalAlignment="Center" Margin="0,0,3,0"
+                                  IsChecked="{Binding IsChecked, ElementName=MouseSelectCheck, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  Style="{StaticResource IosToggleSwitchStyle}"/>
+                    </Grid>
+
+                    <!-- Frosted Input Card -->
+                    <Border x:Name="SourceCard" Grid.Row="2" Background="{DynamicResource IosCardFillBrush}"
+                            BorderThickness="1,1,1,0" CornerRadius="16,16,0,0" Padding="12,7">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="BorderBrush" Value="{DynamicResource IosSpecularBorderBrush}"/>
+                                <Style.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource IosBlueBrush}"/></Trigger></Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <DockPanel Margin="2,0,2,5">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="HomeSource" Style="{StaticResource IosMicroChipButtonStyle}" Click="HomeLanguage_Click" Content="自动识别 ▾" ToolTip="原文语言"/>
+                                    <TextBlock Text="→" Foreground="{DynamicResource IosBlueBrush}" FontSize="15" VerticalAlignment="Center" Margin="9,0"/>
+                                    <Button x:Name="HomeTarget" Style="{StaticResource IosMicroChipButtonStyle}" Click="HomeLanguage_Click" Content="自动翻译 ▾" ToolTip="译文语言"/>
+                                    <Button x:Name="SourceMenu" Click="SourceMenu_Click" Content="更多 ▾" AutomationProperties.Name="原文操作" Style="{StaticResource PlainAction}" Margin="6,0,0,0" Visibility="Collapsed"/>
+                                    <Button x:Name="FocusReading" Content="专注阅读" Click="FocusReading_Click" Margin="10,0,0,0" Visibility="Collapsed" Style="{StaticResource PlainAction}"/>
+                                </StackPanel>
+                                <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Text="{Binding ElementName=MainInputBox,Path=Text.Length,StringFormat={}{0} 字}"/>
+                            </DockPanel>
+                            <Grid>
+                            <TextBox x:Name="MainInputBox" AutomationProperties.Name="翻译原文"
+                                     Background="Transparent"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     CaretBrush="{DynamicResource IosBlueBrush}"
+                                     BorderBrush="{DynamicResource IosHairlineBrush}"
+                                     BorderThickness="0"
+                                     Padding="0,2"
+                                     TextBlock.LineHeight="{DynamicResource ReadingLine}" TextBlock.LineStackingStrategy="BlockLineHeight"
+                                     FontFamily="{StaticResource AppCjkFont}"
+                                     FontSize="{DynamicResource ReadingSize}"
+                                     Height="49"
+                                     TextWrapping="Wrap"
+                                     AcceptsReturn="True"
+                                     VerticalScrollBarVisibility="Auto"
+                                     TextChanged="MainInputBox_TextChanged"/>
+                                <TextBlock IsHitTestVisible="False" Margin="3,4" Text="输入文字，或拖入图片和文档" FontSize="14" Foreground="{DynamicResource TextTertiaryBrush}">
+                                    <TextBlock.Style><Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers><DataTrigger Binding="{Binding ElementName=MainInputBox,Path=Text}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                    </Style></TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            <DockPanel x:Name="SourceActions" Margin="0,3,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="HomeFile" Content="打开文件" ToolTip="打开 TXT、Markdown 或漫画图片" Style="{StaticResource PlainAction}" Margin="0,0,5,0" Click="OpenDocument_Click"/>
+
+                                    <Button x:Name="HomePaste" Content="粘贴图片" Style="{StaticResource PlainAction}" Margin="0,0,5,0" Click="PasteImage_Click"/>
+
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button x:Name="PopOutHome" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="在浮窗查看当前译文，不重复翻译" Content="浮窗" Style="{StaticResource PlainAction}" Margin="0,0,5,0" Click="PopOutCurrent_Click"/>
+                                    <Button x:Name="ClearHome" IsEnabled="False" Content="清空" Style="{StaticResource PlainAction}" Click="ClearInput_Click"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Frosted Unified Translation & Ruby Card -->
+                    <Border Grid.Row="3" Padding="13,9,13,10">
+                        <Grid x:Name="TranslationLayout" SizeChanged="TranslationLayout_SizeChanged">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Border x:Name="TranslationSurface" IsHitTestVisible="False" Grid.RowSpan="2"
+                                    Margin="-13,-9,-13,-10" CornerRadius="0,0,16,16" Background="{DynamicResource IosCardFillBrush}"/>
+                            <Border Grid.Row="0" Height="1" VerticalAlignment="Top" Margin="0,-9,0,0" Background="{DynamicResource IosHairlineBrush}"/>
+                            <Border x:Name="StudyBackground" Grid.Row="2" Grid.RowSpan="3" IsHitTestVisible="False"
+                                    Margin="-13,20,-13,-10" Background="{DynamicResource IosCardFillBrush}" CornerRadius="16"/>
+                            <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                    <Button x:Name="MainReadSourceBtn" AutomationProperties.Name="{Binding ElementName=MainReadSourceLabel, Path=Text}" IsEnabled="False"
+                                            ToolTip="整句/多段连续朗读原文"
+                                            Style="{StaticResource IosMicroChipButtonStyle}"
+                                            Padding="8,2"
+                                            Margin="0,0,4,0"
+                                            Click="MainReadSourceBtn_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path x:Name="MainReadSourceIcon" Data="{StaticResource IconSpeakerGeo}" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.35" Width="10.5" Height="10.5" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                            <TextBlock x:Name="MainReadSourceLabel" Text="读原文" FontSize="11.5" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="MainReadTransBtn" AutomationProperties.Name="{Binding ElementName=MainReadTransLabel, Path=Text}" IsEnabled="False"
+                                            ToolTip="整句/多段连续朗读译文"
+                                            Style="{StaticResource IosMicroChipButtonStyle}"
+                                            Padding="8,2"
+                                            Margin="0,0,4,0"
+                                            Click="MainReadTransBtn_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path x:Name="MainReadTransIcon" Data="{StaticResource IconSpeakerGeo}" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.35" Width="10.5" Height="10.5" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                            <TextBlock x:Name="MainReadTransLabel" Text="读译文" FontSize="11.5" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="MainCopyBtn" AutomationProperties.Name="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}" IsEnabled="False"
+                                            ToolTip="复制译文"
+                                            Style="{StaticResource IosIconGhostButtonStyle}"
+                                            Padding="7,3"
+                                            Click="CopyMainOutput_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path x:Name="MainCopyIcon" Data="{StaticResource IconCopyGeo}" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.4" Width="12" Height="12" Stretch="Uniform"/>
+                                            <TextBlock x:Name="MainCopyFeedback" Text="已复制" Foreground="{DynamicResource IosGreenBrush}" FontSize="10.5" Visibility="Collapsed"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <DockPanel VerticalAlignment="Center">
+                                    <Button x:Name="RetryHome" Style="{StaticResource PlainAction}" Click="RetryHome_Click" Content="重译" ToolTip="跳过缓存重新翻译" Margin="0,0,6,0" Visibility="Collapsed"/>
+                                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" x:Name="Translating" Visibility="Collapsed" Margin="9,0,0,0" ToolTip="翻译中" AutomationProperties.Name="本地翻译中">
+                                    <Ellipse Width="4" Height="4" Margin="2" Fill="{DynamicResource IosBlueBrush}"/>
+                                    <Ellipse Width="4" Height="4" Margin="2" Fill="{DynamicResource IosBlueBrush}"/>
+                                    <Ellipse Width="4" Height="4" Margin="2" Fill="{DynamicResource IosBlueBrush}"/>
+                                </StackPanel>
+                                    <Button x:Name="MainDirectionText" ContentTemplate="{StaticResource DirectionLabel}" Content="待输入" Style="{StaticResource PlainAction}" Padding="5,4" Click="QuickPick" ToolTip="翻译方向、模型和重译" HorizontalAlignment="Left" MaxWidth="175"/>
+                                </DockPanel>
+                            </DockPanel>
+
+                            <ScrollViewer FocusVisualStyle="{StaticResource ScrollFocus}" Grid.Row="1" x:Name="MainTranslationScroll" ClipToBounds="True" VerticalScrollBarVisibility="Auto"><TextBlock x:Name="MainTranslationText"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       FontFamily="{StaticResource AppCjkFont}"
+                                       FontSize="{DynamicResource ReadingSize}"
+                                       FontWeight="Medium"
+                                       LineHeight="{DynamicResource ReadingLine}"
+                                       TextWrapping="Wrap"
+                                       LineStackingStrategy="BlockLineHeight"/></ScrollViewer>
+
+                            <DockPanel x:Name="StudyHeader" Grid.Row="2" Margin="0,27,0,5" LastChildFill="True">
+                                <Button x:Name="StudyToggle" AutomationProperties.Name="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}" Style="{StaticResource PlainAction}" Click="StudyToggle_Click" Padding="2,3" Margin="0,0,8,0" FontWeight="SemiBold">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="M0,1 Q4,0 8,2 Q12,0 16,1 L16,13 Q12,12 8,14 Q4,12 0,13 Z M8,2 L8,14" Stroke="{DynamicResource IosBlueBrush}" StrokeThickness="1.2" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="StudyLabel" Margin="6,0,0,0" Text="拆词学习"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="TokenToggle" DockPanel.Dock="Right" Visibility="Collapsed"
+                                        Style="{StaticResource IosMicroChipButtonStyle}" Padding="8,2" Margin="8,0,0,0"
+                                        FontSize="11" Click="ToggleMainTokens"/>
+                                <Border Height="1" Background="{DynamicResource IosHairlineBrush}" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <ScrollViewer x:Name="MainTokensScroll" ClipToBounds="True" FocusVisualStyle="{StaticResource ScrollFocus}" Grid.Row="3" VerticalScrollBarVisibility="Auto" Margin="0,0,0,8">
+                                <WrapPanel x:Name="MainTokensPanel" Orientation="Horizontal"/>
+                            </ScrollViewer>
+
+                            <StackPanel x:Name="HomeExamples" Grid.Row="3" VerticalAlignment="Center" Margin="0,0,0,8" HorizontalAlignment="Center">
+                                <Border x:Name="ExampleMark" Width="46" Height="46" CornerRadius="15" Background="{DynamicResource SoftFill}" Margin="0,0,0,12">
+                                    <Path Data="M2,2 H15 Q17,2 17,4 V10 Q17,12 15,12 H9 L5,16 V12 H3 Q1,12 1,10 V4 Q1,2 3,2 Z M5,6 H13 M5,9 H10 M17,7 H20 Q22,7 22,9 V16 Q22,18 20,18 H19 V21 L15,18 H11 Q9,18 9,16 V15"
+                                          Stroke="{DynamicResource IosBlueBrush}" StrokeThickness="1.7" StrokeLineJoin="Round" Height="24" Width="24" Stretch="Uniform"/>
+                                </Border>
+                                <TextBlock Text="试译一句" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                <WrapPanel Margin="0,10,0,0" HorizontalAlignment="Center">
+                                    <Button Content="日语对白" Tag="そんな無茶な……お前、本気で言ってるのか！？" Click="HomeExample_Click" Style="{StaticResource IosMicroChipButtonStyle}" Padding="12,6"/>
+                                    <Button Content="英文短句" Tag="The last train leaves in ten minutes." Click="HomeExample_Click" Style="{StaticResource IosMicroChipButtonStyle}" Padding="12,6" Margin="8,0"/>
+                                    <Button Content="中文日常" Tag="等雨停了，我们一起去车站吧。" Click="HomeExample_Click" Style="{StaticResource IosMicroChipButtonStyle}" Padding="12,6"/>
+                                </WrapPanel>
+                                <TextBlock Text="点击译文下方的词块，查看读音和释义" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,12,0,0" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                            <!-- Hover Inspector Strip -->
+                            <Border x:Name="HomeInspector" Grid.Row="4"
+                                    Background="Transparent"
+                                    BorderBrush="{DynamicResource IosHairlineBrush}"
+                                    BorderThickness="0,1,0,0"
+                                    Padding="1,6,1,1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ScrollViewer MaxHeight="56" VerticalScrollBarVisibility="Auto" FocusVisualStyle="{StaticResource ScrollFocus}">
+                                    <StackPanel x:Name="InspectStack" VerticalAlignment="Center">
+                                        <WrapPanel>
+                                            <TextBlock x:Name="InspectHeadwordText" Text="—" Foreground="{DynamicResource IosBlueBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="14" FontWeight="Bold"/>
+                                            <TextBlock x:Name="InspectReadingText" Text="" Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="12" Margin="7,1,0,0"/>
+                                            <TextBlock x:Name="InspectMetaText" Text="" Foreground="{DynamicResource TextTertiaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="11" Margin="7,2,0,0"/>
+                                        </WrapPanel>
+                                        <TextBlock x:Name="InspectMeaningText" Text="鼠标悬停词块即可查看假名与中文释义" Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                    </StackPanel></ScrollViewer>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                                        <Button Content="例句" Style="{StaticResource IosMicroChipButtonStyle}" Padding="5,3" Click="Study_Click"/>
+                                        <Button x:Name="MainSpeakWordBtn" AutomationProperties.Name="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}"
+                                                ToolTip="朗读当前词"
+                                                Style="{StaticResource IosIconGhostButtonStyle}"
+                                                Padding="7,6"
+                                                Click="MainSpeakWordBtn_Click">
+                                            <Path Data="{StaticResource IconSpeakerGeo}" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.45" Width="13.5" Height="13.5" Stretch="Uniform"/>
+                                        </Button>
+                                        <Button x:Name="MainCopyWordBtn" AutomationProperties.Name="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}"
+                                                ToolTip="复制原词与读音"
+                                                Style="{StaticResource IosIconGhostButtonStyle}"
+                                                Padding="7,6"
+                                                Click="MainCopyWordBtn_Click">
+                                            <Path Data="{StaticResource IconCopyGeo}" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.4" Width="12.5" Height="12.5" Stretch="Uniform"/>
+                                        </Button>
+                                        <Button x:Name="MainSaveWordBtn" AutomationProperties.Name="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}"
+                                                ToolTip="收藏到生词本"
+                                                Style="{StaticResource IosIconGhostButtonStyle}"
+                                                Padding="7,6"
+                                                Click="MainSaveWordBtn_Click">
+                                            <Path x:Name="MainSaveStarPath" Data="{StaticResource IconStarGeo}" Stroke="{DynamicResource IosAmberBrush}" StrokeThickness="1.5" Width="14" Height="14" Stretch="Uniform"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    </Grid>
+                    <ScrollViewer x:Name="GameWorkspace" Grid.Row="1" Grid.RowSpan="3" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <Border Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,14">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button x:Name="MonitorActionBtn" AutomationProperties.Name="{Binding ElementName=MonitorBtnLabel, Path=Text}" DockPanel.Dock="Right" Click="TriggerMonitor_Click" Style="{StaticResource IosPrimaryTileStyle}" MinHeight="32" Padding="13,6">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock x:Name="MonitorBtnLabel" Text="框选字幕区域" Foreground="White" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="MonitorKeyLabel" Foreground="#EEFFFFFF" Margin="7,0,0,0" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Ellipse x:Name="MonitorStatusDot" Width="8" Height="8" Fill="{DynamicResource TextTertiaryBrush}" Margin="0,0,8,0"/>
+                                        <TextBlock x:Name="GameStatus" Text="准备捕获" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
+                                    </DockPanel>
+                                    <TextBlock x:Name="GameHint" TextWrapping="Wrap" LineHeight="19" FontSize="12" Margin="0,7,0,8" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <WrapPanel x:Name="GameSessionActions" Visibility="Collapsed" Margin="0,0,0,5">
+                                        <Button x:Name="GamePause" Content="暂停" Style="{StaticResource IosMicroChipButtonStyle}" Click="GamePause_Click" Margin="0,0,7,3"/>
+                                        <Button x:Name="GameReselect" Content="重新框选" Style="{StaticResource IosMicroChipButtonStyle}" Click="GameReselect_Click" Margin="0,0,7,3"/>
+                                        <Button x:Name="GameTranslate" Content="翻译当前句" Style="{StaticResource IosMicroChipButtonStyle}" Click="GameTranslate_Click" Margin="0,0,7,3"/>
+                                        <Button x:Name="GameProtect" Content="跟随窗口" Style="{StaticResource PlainAction}" Click="ShowTriggerMenu"/>
+                                    </WrapPanel>
+                                    <Border Height="1" Background="{DynamicResource IosHairlineBrush}" Margin="0,4,0,9"/>
+                                    <DockPanel>
+                                        <TextBlock Text="翻译时机" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                        <Border Background="{DynamicResource SegmentTrack}" CornerRadius="10" Padding="3" HorizontalAlignment="Right">
+                                            <UniformGrid x:Name="GameTriggers" Columns="3" Rows="1" Width="225">
+                                                <RadioButton Content="实时" Style="{StaticResource IosSegmentedRadioStyle}" Checked="GameTrigger_Checked"/>
+                                                <RadioButton Content="稳定" Style="{StaticResource IosSegmentedRadioStyle}" Checked="GameTrigger_Checked"/>
+                                                <RadioButton Content="手动" Style="{StaticResource IosSegmentedRadioStyle}" Checked="GameTrigger_Checked"/>
+                                            </UniformGrid>
+                                        </Border>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Text,ElementName=TriggerDescription}" TextWrapping="Wrap" FontSize="11.5" LineHeight="18" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,11"/>
+                                    <UniformGrid Columns="2" Rows="1">
+                                        <StackPanel Margin="0,0,5,0">
+                                            <TextBlock Text="原文来源" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="3,0,0,4"/>
+                                            <Button x:Name="GameSource" Style="{StaticResource IosActionTileStyle}" Click="GameSource_Click"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="5,0,0,0">
+                                            <TextBlock Text="翻译方向" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="3,0,0,4"/>
+                                            <Button x:Name="GameLanguage" Click="SubtitleLanguage_Click" Style="{StaticResource IosActionTileStyle}"/>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <DockPanel Margin="0,11,0,0">
+                                        <Button x:Name="GameView" Content="双语字幕 ▾" Click="GameView_Click" DockPanel.Dock="Right" Style="{StaticResource IosMicroChipButtonStyle}"/>
+                                        <CheckBox x:Name="GameImmersive" Style="{StaticResource IosToggleSwitchStyle}" Content="沉浸字幕条" HorizontalAlignment="Left" VerticalAlignment="Center" IsChecked="{Binding IsChecked,ElementName=ImmersiveSubtitleCheck,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,13" Margin="0,10,0,0">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="字幕设置" Click="OpenCaptionSettings_Click" Style="{StaticResource PlainAction}"/>
+                                        <TextBlock Text="当前字幕" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock x:Name="GameTargetText" Margin="0,7,0,0" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" MaxHeight="104" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="GameSourceText" Margin="0,6,0,2" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" LineHeight="20" MaxHeight="80" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <ScrollViewer x:Name="BooksWorkspace" Grid.Row="1" Grid.RowSpan="3" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <Border Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="18,16">
+                                <StackPanel>
+                                    <TextBlock Text="打开阅读材料" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="拖入 TXT、Markdown 或漫画图片。文字按章节分页，图片可框选气泡。" Margin="0,6,0,15" TextWrapping="Wrap" LineHeight="20" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <UniformGrid Rows="1">
+                                        <Button x:Name="ChooseBook" Content="打开文件" Style="{StaticResource IosPrimaryTileStyle}" Margin="0,0,7,0" Click="OpenDocument_Click"/>
+                                        <Button Content="粘贴图片" Style="{StaticResource IosActionTileStyle}" Margin="0,0,7,0" Click="PasteImage_Click"/>
+                        <Button x:Name="ReadHome" ToolTipService.ShowOnDisabled="True" Style="{StaticResource IosActionTileStyle}" Click="ReadCurrent_Click" ToolTip="阅读当前文字，空白时打开文件">
+                            <Viewbox Stretch="Uniform" StretchDirection="DownOnly"><StackPanel Orientation="Horizontal">
+                                <Path Data="M0,1 Q4,0 8,2 Q12,0 16,1 L16,13 Q12,12 8,14 Q4,12 0,13 Z M8,2 L8,14" Stroke="{DynamicResource IosBlueBrush}" StrokeThickness="1.4" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="阅读原文" FontSize="12.5" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="ReaderKeyLabel" FontSize="10" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="5,1,0,0"/>
+                            </StackPanel></Viewbox>
+                        </Button>
+                                    </UniformGrid>
+                                    <Button x:Name="MangaSnip" Content="框选屏幕上的漫画" HorizontalAlignment="Left" Click="TriggerSnip_Click" Style="{StaticResource PlainAction}" Margin="0,12,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="18,16" Margin="0,10,0,0">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button x:Name="ClearBooks" DockPanel.Dock="Right" Content="清除列表" Click="ClearBooks_Click" Style="{StaticResource PlainAction}" ToolTip="只清除最近文件列表，保留书签、进度和原始文件"/>
+                                        <TextBlock Text="继续阅读" VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    </DockPanel>
+                                    <StackPanel x:Name="RecentBooks" Margin="0,10,0,0"/>
+                                    <TextBlock x:Name="RecentBooksHint" TextWrapping="Wrap" LineHeight="19" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,10"/>
+                                    <CheckBox x:Name="RememberBooks" Style="{StaticResource IosToggleSwitchStyle}" Content="在本机记住最近文件路径" Checked="RememberBooks_Click" Unchecked="RememberBooks_Click"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- 1.5 HISTORY VIEW -->
+                <Grid x:Name="HistoryView" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock x:Name="HistoryCountTitle" Text="最近查词记录（点击可回看）" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Button x:Name="ClearHistoryButton" Content="清空全部" Style="{StaticResource IosPillButtonStyle}" HorizontalAlignment="Right" Click="ClearHistory_Click"/>
+                    </DockPanel>
+
+                    <Border Grid.Row="1" CornerRadius="16" Background="{DynamicResource IosCardFillBrush}" Padding="5">
+                        <Grid>
+                            <ListBox
+                                     x:Name="HistoryListBox" ItemContainerStyle="{StaticResource ReadingListItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     Padding="6"
+                                     Cursor="Hand" PreviewMouseLeftButtonUp="HistoryListBox_MouseUp">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="6,5" LastChildFill="True">
+                                            <Border Background="{DynamicResource SelectedFill}" CornerRadius="8" Padding="7,2" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,2,8,0">
+                                                <TextBlock Text="{Binding SourceLabel}" Foreground="{DynamicResource IosBlueBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="10" FontWeight="SemiBold"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding Timestamp, StringFormat='MM/dd  HH:mm'}" Foreground="{DynamicResource TextTertiaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="10.5" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="8,2,0,0"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding SourceText}" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="13" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding PreviewText}" Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock IsHitTestVisible="False" x:Name="HistoryEmpty" Text="最近的翻译记录会显示在这里" TextWrapping="Wrap" TextAlignment="Center" Margin="16"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ElementName=HistoryListBox, Path=HasItems}" Value="False">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- 2. VOCAB VIEW -->
+                <Grid x:Name="VocabView" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock x:Name="VocabCountTitle" TextTrimming="CharacterEllipsis" Text="生词本" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="VocabReadAllBtn"
+                                    Content="连读生词"
+                                    ToolTip="依次连续朗读当前生词列表"
+                                    Style="{StaticResource IosPillButtonStyle}"
+                                    Margin="0,0,6,0"
+                                    Click="VocabReadAllBtn_Click"/>
+                            <Button ToolTip="朗读选中生词" Style="{StaticResource IosIconGhostButtonStyle}" Padding="7,5" Margin="0,0,4,0" x:Name="SpeakSelected" AutomationProperties.Name="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}" IsEnabled="False" Click="SpeakSelectedVocab_Click">
+                                <Path Data="{StaticResource IconSpeakerGeo}" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.4" Width="13" Height="13" Stretch="Uniform"/>
+                            </Button>
+                            <Button Content="导出 Anki" ToolTip="导出当前列表中的生词" Style="{StaticResource IosPillButtonStyle}" Margin="0,0,6,0" IsEnabled="{Binding ElementName=VocabListBox,Path=HasItems}" Click="ExportVocabAnki_Click"/>
+                            <Button Content="导出 CSV" ToolTip="导出当前列表中的生词" Style="{StaticResource IosPillButtonStyle}" Margin="0,0,6,0" IsEnabled="{Binding ElementName=VocabListBox,Path=HasItems}" Click="ExportVocabCsv_Click"/>
+                            <Button ToolTip="删除选中" Style="{StaticResource IosIconGhostButtonStyle}" Padding="7,5" x:Name="RemoveSelected" AutomationProperties.Name="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}" IsEnabled="False" Click="DeleteVocab_Click">
+                                <Path Data="{StaticResource IconTrashGeo}" Stroke="{DynamicResource IosRedBrush}" StrokeThickness="1.4" Width="13" Height="13" Stretch="Uniform"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Grid.Row="1" CornerRadius="16" Background="{DynamicResource IosCardFillBrush}" Padding="5">
+                        <Grid>
+                            <ListBox
+                                     x:Name="VocabListBox" ItemContainerStyle="{StaticResource ReadingListItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     Padding="6"
+                                     MouseDoubleClick="VocabListBox_MouseDoubleClick">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="6,5" LastChildFill="True">
+                                            <TextBlock Text="{Binding Pos}" Foreground="{DynamicResource TextTertiaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="10.5" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Headword}" Foreground="{DynamicResource IosBlueBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="13.5" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Reading, StringFormat=' [{0}]'}" Foreground="{DynamicResource IosAmberBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="11.5" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding MeaningZh}" Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="11.5" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock IsHitTestVisible="False" x:Name="VocabEmpty" Text="点击词语旁的星标，即可收藏生词" TextWrapping="Wrap" TextAlignment="Center" Margin="16"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ElementName=VocabListBox, Path=HasItems}" Value="False">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- 3. SETTINGS VIEW -->
+                <Grid x:Name="SettingsView" Visibility="Collapsed">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <Border Background="{DynamicResource SegmentTrack}" Padding="3" CornerRadius="11" Margin="0,0,0,9">
+                        <Grid>
+                            <Border x:Name="SettingsThumb" Background="{DynamicResource SegmentThumb}" CornerRadius="7"
+                                    HorizontalAlignment="Left" IsHitTestVisible="False">
+                                <Border.RenderTransform><TranslateTransform x:Name="SettingsSlide"/></Border.RenderTransform>
+                            </Border>
+                            <UniformGrid x:Name="SettingTabs" SizeChanged="SettingTabs_SizeChanged" Rows="1">
+                                <Button Content="通用" Tag="top" Margin="2,0" Style="{StaticResource SettingTab}" Click="SettingsJump_Click"/>
+                                <Button Content="隐私" Tag="storage" Margin="2,0" Style="{StaticResource SettingTab}" Click="SettingsJump_Click"/>
+                                <Button Content="取词" Tag="input" Margin="2,0" Style="{StaticResource SettingTab}" Click="SettingsJump_Click"/>
+                                <Button Content="字幕" Tag="caption" Margin="2,0" Style="{StaticResource SettingTab}" Click="SettingsJump_Click"/>
+                                <Button Content="快捷键" Tag="keys" Margin="2,0" Style="{StaticResource SettingTab}" Click="SettingsJump_Click"/>
+                                <Button Content="跟读" Tag="voice" Margin="2,0" Style="{StaticResource SettingTab}" Click="SettingsJump_Click"/>
+                                <Button Content="模型" Tag="model" Margin="2,0" Style="{StaticResource SettingTab}" Click="SettingsJump_Click"/>
+                                <Button Content="术语" Tag="terms" Margin="2,0" Style="{StaticResource SettingTab}" Click="SettingsJump_Click"/>
+                            </UniformGrid>
+                        </Grid>
+                    </Border>
+                    <ScrollViewer FocusVisualStyle="{StaticResource ScrollFocus}" Grid.Row="1" x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="SettingsCards">
+                            <Border x:Name="LookGroup" Tag="top|通用 外观 主题 曜石黑 月白 深色 浅色 系统 颜色 强调色 冰川蓝 薄荷绿 淡紫 界面 字体 字号 缩放 正文 面板 透明度 动画 动效 减少动态效果 关闭 最小化 任务栏 关闭窗口 托盘 后台 退出" Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,14" Margin="0,0,0,11">
+                                <StackPanel>
+                                    <TextBlock Text="外观与窗口" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,14"/>
+<DockPanel Margin="0,0,0,10"><TextBlock Text="主题" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/><Border HorizontalAlignment="Right" Background="{DynamicResource SegmentTrack}" CornerRadius="10" Padding="3"><StackPanel Orientation="Horizontal"><RadioButton x:Name="DarkTheme" Content="曜石黑" Style="{StaticResource IosSegmentedRadioStyle}" Checked="AppearanceChanged"/><RadioButton x:Name="LightTheme" Content="月白" Style="{StaticResource IosSegmentedRadioStyle}" Checked="AppearanceChanged"/><RadioButton x:Name="SystemTheme" Content="跟随系统" Style="{StaticResource IosSegmentedRadioStyle}" Checked="AppearanceChanged"/></StackPanel></Border></DockPanel>
+<DockPanel Margin="0,0,0,10"><TextBlock Text="强调色" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/><Border HorizontalAlignment="Right" Background="{DynamicResource SegmentTrack}" CornerRadius="10" Padding="3"><StackPanel Orientation="Horizontal"><RadioButton x:Name="BlueAccent" Content="冰川蓝" Style="{StaticResource IosSegmentedRadioStyle}" Checked="AppearanceChanged"/><RadioButton x:Name="MintAccent" Content="薄荷绿" Style="{StaticResource IosSegmentedRadioStyle}" Checked="AppearanceChanged"/><RadioButton x:Name="VioletAccent" Content="淡紫" Style="{StaticResource IosSegmentedRadioStyle}" Checked="AppearanceChanged"/></StackPanel></Border></DockPanel>
+<DockPanel Margin="0,0,0,10">
+    <TextBlock Text="界面字号" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="ZoomSmaller" Content="－" AutomationProperties.Name="缩小界面" Style="{StaticResource IosMicroChipButtonStyle}" Click="ZoomOut_Click"/>
+        <TextBlock x:Name="ZoomLabel" Width="54" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource IosBlueBrush}"/>
+        <Button x:Name="ZoomLarger" Content="＋" AutomationProperties.Name="放大界面" Style="{StaticResource IosMicroChipButtonStyle}" Click="ZoomIn_Click"/>
+        <Button Content="默认" Style="{StaticResource IosMicroChipButtonStyle}" Click="ZoomReset_Click" Margin="8,0,0,0"/>
+    </StackPanel>
+</DockPanel>
+<TextBlock x:Name="ZoomNote" Text="主窗口与浮窗同步缩放 · 在「快捷键」中调整缩放按键" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,14"/>
+<DockPanel Margin="0,0,0,12"><TextBlock x:Name="ReadingSizeSliderCaption" Text="正文字号" Foreground="{DynamicResource TextPrimaryBrush}"/><TextBlock DockPanel.Dock="Right" Text="{Binding ElementName=ReadingSizeSlider,Path=Value}" Foreground="{DynamicResource IosBlueBrush}" TextAlignment="Right" Width="38"/><Slider Style="{StaticResource IosSliderStyle}" x:Name="ReadingSizeSlider" AutomationProperties.LabeledBy="{Binding ElementName=ReadingSizeSliderCaption}" Width="158" Minimum="13" Maximum="21" TickFrequency="1" IsSnapToTickEnabled="True" HorizontalAlignment="Right" ValueChanged="AppearanceChanged"/></DockPanel>
+<DockPanel Margin="0,0,0,12"><TextBlock x:Name="GlassSliderCaption" Text="面板不透明度 (%)" Foreground="{DynamicResource TextPrimaryBrush}"/><TextBlock DockPanel.Dock="Right" Text="{Binding ElementName=GlassSlider,Path=Value}" Foreground="{DynamicResource IosBlueBrush}" TextAlignment="Right" Width="38"/><Slider Style="{StaticResource IosSliderStyle}" x:Name="GlassSlider" AutomationProperties.LabeledBy="{Binding ElementName=GlassSliderCaption}" Width="158" Minimum="75" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" HorizontalAlignment="Right" ValueChanged="AppearanceChanged"/></DockPanel>
+<CheckBox x:Name="CloseToTrayCheck" Content="关闭主窗口后保留在托盘" Checked="ClosePreference_Changed" Unchecked="ClosePreference_Changed" Style="{StaticResource IosToggleSwitchStyle}" Margin="0,0,0,12"/>
+<CheckBox x:Name="ReduceMotionCheck" Content="减少动态效果" Checked="AppearanceChanged" Unchecked="AppearanceChanged" Style="{StaticResource IosToggleSwitchStyle}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="RulesGroup" Tag="top|应用关联 程序 场景 使用引导 指南 默认" Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,14" Margin="0,0,0,11">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,12">
+    <Button DockPanel.Dock="Right" Content="使用引导" Style="{StaticResource IosMicroChipButtonStyle}" Click="Guide_Click"/>
+    <TextBlock Text="应用关联" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+</DockPanel>
+<TextBlock Text="翻译页可以根据当前应用选择取词和截图方式。仅记录程序名，同名应用共用规则。" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+<StackPanel x:Name="AppRules"/>
+<Button Content="＋ 选择应用程序…" HorizontalAlignment="Left" Click="AddRule_Click" Style="{StaticResource IosPillButtonStyle}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="StorageGroup" Tag="storage|存储 隐私 记录 历史 缓存 保存 清理 目录 迁移 位置 空间 便携" Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,14" Margin="0,0,0,11">
+                                <StackPanel>
+                                    <DockPanel x:Name="StorageHeading" Margin="0,0,0,10">
+    <Button DockPanel.Dock="Right" Content="刷新" Style="{StaticResource IosMicroChipButtonStyle}" Click="RefreshSpace_Click"/>
+    <TextBlock Text="存储与隐私" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+</DockPanel>
+<CheckBox x:Name="PrivateCheck" Content="隐私模式 · 无历史和缓存，停用外部模型接口" Style="{StaticResource IosToggleSwitchStyle}" Checked="StorageChanged" Unchecked="StorageChanged" Margin="0,0,0,10"/>
+<CheckBox x:Name="TranslateCacheCheck" Content="缓存模型译文（30 天未使用自动清理）" Style="{StaticResource IosToggleSwitchStyle}" Checked="StorageChanged" Unchecked="StorageChanged" Margin="0,0,0,10"/>
+<CheckBox x:Name="SaveHistoryCheck" Content="退出后保留翻译历史（最多 500 条）" Style="{StaticResource IosToggleSwitchStyle}" Checked="StorageChanged" Unchecked="StorageChanged" Margin="0,0,0,10"/>
+<DockPanel Margin="0,0,0,10">
+    <TextBlock x:Name="HistoryDaysCaption" Text="历史保留天数" Foreground="{DynamicResource TextPrimaryBrush}"/>
+    <TextBlock DockPanel.Dock="Right" Width="46" TextAlignment="Right" Foreground="{DynamicResource IosBlueBrush}" Text="{Binding ElementName=HistoryDays,Path=Value}"/>
+    <Slider Style="{StaticResource IosSliderStyle}" x:Name="HistoryDays" AutomationProperties.LabeledBy="{Binding ElementName=HistoryDaysCaption}" Width="160" HorizontalAlignment="Right" Minimum="1" Maximum="365" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="StorageChanged"/>
+</DockPanel>
+<DockPanel Margin="0,0,0,10">
+    <TextBlock x:Name="CacheSizeCaption" Text="缓存上限 (MB)" Foreground="{DynamicResource TextPrimaryBrush}"/>
+    <TextBlock DockPanel.Dock="Right" Width="46" TextAlignment="Right" Foreground="{DynamicResource IosBlueBrush}" Text="{Binding ElementName=CacheSize,Path=Value}"/>
+    <Slider Style="{StaticResource IosSliderStyle}" x:Name="CacheSize" AutomationProperties.LabeledBy="{Binding ElementName=CacheSizeCaption}" Width="160" HorizontalAlignment="Right" IsSnapToTickEnabled="True" TickFrequency="50" ValueChanged="StorageChanged"/>
+</DockPanel>
+<Border Background="{DynamicResource IosWellFillBrush}" Padding="12" CornerRadius="10">
+<StackPanel>
+    <TextBlock x:Name="SpaceText" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" LineHeight="20"/>
+    <TextBlock x:Name="ProfilePath" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" FontSize="11" Margin="0,6"/>
+    <WrapPanel>
+        <Button x:Name="CleanCacheButton" Content="清理缓存" Style="{StaticResource IosPillButtonStyle}" Click="Clean_Click" Margin="0,0,8,0"/>
+        <Button Content="迁移数据…" Style="{StaticResource IosMicroChipButtonStyle}" Click="Migrate_Click" Margin="0,0,6,0"/>
+        <Button Content="切换存储模式…" Style="{StaticResource IosMicroChipButtonStyle}" Click="SwitchStorage_Click"/>
+    </WrapPanel>
+</StackPanel>
+</Border>
+<TextBlock Text="清理仅处理以太生成的语音与翻译缓存。生词、词库、历史和模型不会被清理。截图仅在内存中处理。" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="InputGroup" Tag="input|取词 划词 翻译 鼠标 浮标 浮窗" Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,14" Margin="0,0,0,11">
+                                <StackPanel>
+                                    <TextBlock x:Name="InputHeading" Text="鼠标划词" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,14"/>
+<CheckBox x:Name="MouseSelectCheck"
+                                          Content="鼠标划词自动出悬浮球（选中文字即提示翻译）"
+                                          IsChecked="True"
+                                          Style="{StaticResource IosToggleSwitchStyle}"
+                                          Margin="0,0,0,12"
+                                          Checked="MouseSelect_Changed"
+                                          Unchecked="MouseSelect_Changed"/>
+<CheckBox x:Name="MouseSelectDirectCheck"
+                                          Content="划词后直接弹出译文浮窗（跳过点击悬浮球）"
+                                          Style="{StaticResource IosToggleSwitchStyle}"
+                                          Margin="0,0,0,12"
+                                          Checked="MouseSelectDirect_Changed"
+                                          Unchecked="MouseSelectDirect_Changed"/>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="CaptionGroup" Tag="caption|字幕 监控 捕获 沉浸 截图 实时 手动 稳定 游戏 语言 显示 字号 方向 质量 速度 记忆 窗口" Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,14" Margin="0,0,0,11">
+                                <StackPanel>
+                                    <TextBlock Text="游戏字幕" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,14"/>
+<CheckBox x:Name="ImmersiveSubtitleCheck"
+                                          Content="使用沉浸字幕条" ToolTip="关闭后用完整浮窗显示翻译"
+                                          IsChecked="True"
+                                          Style="{StaticResource IosToggleSwitchStyle}"
+                                          Margin="0,0,0,12"
+                                          Checked="ImmersiveSubtitle_Changed"
+                                          Unchecked="ImmersiveSubtitle_Changed"/>
+<Border x:Name="TriggerCard" CornerRadius="12" Padding="12,10" Margin="0,0,0,10" Background="{DynamicResource IosWellFillBrush}">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="字幕翻译时机" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <UniformGrid x:Name="TriggerChoices" Rows="1" Columns="3" HorizontalAlignment="Right">
+                                                <RadioButton Content="实时" Style="{StaticResource IosSegmentedRadioStyle}" Checked="Trigger_Checked"/>
+                                                <RadioButton Content="稳定" Style="{StaticResource IosSegmentedRadioStyle}" Checked="Trigger_Checked"/>
+                                                <RadioButton Content="手动" Style="{StaticResource IosSegmentedRadioStyle}" Checked="Trigger_Checked"/>
+                                            </UniformGrid>
+                                        </DockPanel>
+                                        <TextBlock x:Name="TriggerDescription" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0"/>
+                                    </StackPanel>
+                                </Border>
+<WrapPanel Margin="0,0,0,12">
+                                    <Button x:Name="SubDirection" Margin="0,0,5,4" Style="{StaticResource IosMicroChipButtonStyle}" Click="SubtitleLanguage_Click" ToolTip="仅影响字幕。自动模式按 OCR 语言区分纯汉字，中文默认译成日语。"/>
+                                    <Button x:Name="SubMode" Margin="0,0,5,4" Style="{StaticResource IosMicroChipButtonStyle}" Click="SubtitleOptions_Click"/>
+                                    <Button x:Name="SubSize" Margin="0,0,5,4" Style="{StaticResource IosMicroChipButtonStyle}" Click="SubtitleOptions_Click"/>
+                                    <Button x:Name="SubBalance" Margin="0,0,5,4" Style="{StaticResource IosMicroChipButtonStyle}" Click="SubtitleOptions_Click" ToolTip="控制字幕排队策略。质量优先允许短暂排队，仅最新句会取消旧字幕。模型可在字幕栏单独选择。"/>
+                                    <Button x:Name="SubReuse" Margin="0,0,5,4" Style="{StaticResource IosMicroChipButtonStyle}" Click="SubtitleOptions_Click" ToolTip="在本次运行中按前台程序记忆框选位置，关闭后可重新框选。隐私模式禁用。"/>
+                                </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="OcrGroup" Tag="input|剪贴板 截图 OCR 识别 对比度 漫画 竖排 横排 注音 语种 语言 浮窗 不透明度 透明度 预览" Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,14" Margin="0,0,0,11">
+                                <StackPanel>
+                                    <TextBlock Text="截图与文字识别" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+<CheckBox x:Name="ClipboardWatchCheck"
+                                          Content="剪贴板自动翻译（支持日 / 英 / 中）"
+                                          Style="{StaticResource IosToggleSwitchStyle}"
+                                          Margin="0,0,0,13"
+                                          Checked="ClipboardWatch_Changed"
+                                          Unchecked="ClipboardWatch_Changed"/>
+<CheckBox x:Name="LlmPreviewCheck"
+                                          Content="优先显示示例句自然译文"
+                                          IsChecked="True"
+                                          Style="{StaticResource IosToggleSwitchStyle}"
+                                          Margin="0,0,0,14"
+                                          Checked="LlmPreviewCheck_Changed"
+                                          Unchecked="LlmPreviewCheck_Changed"/>
+<DockPanel Margin="0,0,0,12">
+                                    <TextBlock Text="默认截图排版" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <Border Background="{DynamicResource IosWellFillBrush}" CornerRadius="9" Padding="3" HorizontalAlignment="Right">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="SetHorizRadio" Content="横排 · 游戏" IsChecked="True" Style="{StaticResource IosSegmentedRadioStyle}" Checked="DefaultLayout_Changed"/>
+                                            <RadioButton x:Name="SetVertRadio" Content="竖排 · 漫画" Style="{StaticResource IosSegmentedRadioStyle}" Checked="DefaultLayout_Changed"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DockPanel>
+<DockPanel Margin="0,0,0,12">
+                                    <TextBlock Text="离线 OCR 语种" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <Border Background="{DynamicResource IosWellFillBrush}" CornerRadius="9" Padding="3" HorizontalAlignment="Right">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="OcrJpEnRadio" Content="日 / 英识别" IsChecked="True" Style="{StaticResource IosSegmentedRadioStyle}" Checked="OcrLanguage_Changed"/>
+                                            <RadioButton x:Name="OcrZhEnRadio" Content="中 / 英识别" Style="{StaticResource IosSegmentedRadioStyle}" Checked="OcrLanguage_Changed"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DockPanel>
+<WrapPanel Margin="0,0,0,12">
+                                    <CheckBox x:Name="ContrastCheck" Content="增强 OCR 对比度" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,16,0" Click="OcrOptions_Click"/>
+                                    <CheckBox x:Name="RubyCheck" Content="过滤竖排小注音" Foreground="{DynamicResource TextPrimaryBrush}" Click="OcrOptions_Click"/>
+                                </WrapPanel>
+<DockPanel Margin="0,0,0,14">
+                                    <TextBlock x:Name="PopupOpacitySliderCaption" Text="浮窗背景浓度" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <Slider x:Name="PopupOpacitySlider" AutomationProperties.LabeledBy="{Binding ElementName=PopupOpacitySliderCaption}"
+                                            Style="{StaticResource IosSliderStyle}"
+                                            Minimum="0.55"
+                                            Maximum="1.0"
+                                            Value="0.94"
+                                            Width="165"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            ValueChanged="PopupOpacitySlider_ValueChanged"/>
+                                </DockPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="KeysGroup" Tag="keys|快捷键 快捷 热键 按键 键盘 冲突 Alt 滚轮 全局 自定义" Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,14" Margin="0,0,0,11">
+                                <StackPanel>
+                                    <DockPanel x:Name="KeysHeading" Margin="0,8,0,8">
+    <Button DockPanel.Dock="Right" Content="恢复默认" Click="DefaultKeys_Click" Style="{StaticResource IosMicroChipButtonStyle}"/>
+    <TextBlock Text="快捷键" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+</DockPanel>
+<TextBlock Text="点击按键后录入，立即保存。Esc 取消，Delete 清除，↺ 还原单项。" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+<UniformGrid x:Name="KeyGroups" Rows="1" Margin="0,0,0,6"/>
+<TextBlock x:Name="KeyFeedback" TextWrapping="Wrap" Foreground="{DynamicResource IosBlueBrush}" Margin="0,4,0,6"/>
+<StackPanel x:Name="KeyRows"/>
+<DockPanel x:Name="WheelRow" Visibility="Collapsed" Margin="0,3">
+    <Button DockPanel.Dock="Right" x:Name="WheelChoice" MinWidth="155" Style="{StaticResource IosMicroChipButtonStyle}" Click="WheelChoice_Click"/>
+    <TextBlock Text="图片滚轮缩放" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+</DockPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="VoiceGroup" Tag="voice|连读 自动朗读 声音 朗读 日语 语音 发音 音量 语速 跟读 重复 停顿 训练 间隔 TTS" Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,14" Margin="0,0,0,11">
+                                <StackPanel>
+                                    <TextBlock x:Name="SpeechHeading" Text="朗读与跟读" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,6,0,10"/>
+<CheckBox x:Name="AutoReadAloudCheck"
+                                          Content="划词、截图和字幕更新时自动朗读"
+                                          Style="{StaticResource IosToggleSwitchStyle}"
+                                          Margin="0,0,0,10"
+                                          Checked="AutoReadAloud_Changed"
+                                          Unchecked="AutoReadAloud_Changed"/>
+<DockPanel Margin="0,0,0,12">
+                                    <TextBlock Text="自动朗读内容" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <Border Background="{DynamicResource IosWellFillBrush}" CornerRadius="9" Padding="3" HorizontalAlignment="Right">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="AutoReadSourceRadio" Content="原文" IsChecked="True" Style="{StaticResource IosSegmentedRadioStyle}" Checked="AutoReadTarget_Changed"/>
+                                            <RadioButton x:Name="AutoReadTransRadio" Content="译文" Style="{StaticResource IosSegmentedRadioStyle}" Checked="AutoReadTarget_Changed"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DockPanel>
+<StackPanel x:Name="VoiceChoices">
+    <ItemsControl ItemsSource="{Binding Options}" Margin="0,0,0,8">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <RadioButton Content="{Binding Label}" GroupName="JapaneseVoices" IsEnabled="{Binding Available}"
+                             IsChecked="{Binding Selected, Mode=OneTime}" Style="{StaticResource IosSegmentedRadioStyle}"
+                             Click="Speaker_Click"/>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Text="{Binding Credit}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+</StackPanel>
+<DockPanel Margin="0,0,0,12">
+    <TextBlock x:Name="RateSliderCaption" Text="朗读语速 (×)" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+    <TextBlock DockPanel.Dock="Right" Text="{Binding ElementName=RateSlider,Path=Value,StringFormat=F2}" Foreground="{DynamicResource IosBlueBrush}" TextAlignment="Right" Width="54"/>
+    <Slider Style="{StaticResource IosSliderStyle}" x:Name="RateSlider" AutomationProperties.LabeledBy="{Binding ElementName=RateSliderCaption}" Width="160" Minimum="0.5" Maximum="1.5" TickFrequency="0.05" IsSnapToTickEnabled="True" HorizontalAlignment="Right" ValueChanged="SpeechOptionsChanged"/>
+</DockPanel>
+<DockPanel Margin="0,0,0,12">
+    <TextBlock x:Name="RepeatLineCaption" Text="日语每句次数" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+    <TextBlock DockPanel.Dock="Right" Text="{Binding ElementName=RepeatLine,Path=Value,StringFormat=F0}" Foreground="{DynamicResource IosBlueBrush}" TextAlignment="Right" Width="54"/>
+    <Slider Style="{StaticResource IosSliderStyle}" x:Name="RepeatLine" AutomationProperties.LabeledBy="{Binding ElementName=RepeatLineCaption}" Width="160" Minimum="1" Maximum="5" TickFrequency="1" IsSnapToTickEnabled="True" HorizontalAlignment="Right" ValueChanged="SpeechOptionsChanged"/>
+</DockPanel>
+<DockPanel Margin="0,0,0,12">
+    <TextBlock x:Name="RepeatPassageCaption" Text="整段次数（含日语）" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+    <TextBlock DockPanel.Dock="Right" Text="{Binding ElementName=RepeatPassage,Path=Value,StringFormat=F0}" Foreground="{DynamicResource IosBlueBrush}" TextAlignment="Right" Width="54"/>
+    <Slider Style="{StaticResource IosSliderStyle}" x:Name="RepeatPassage" AutomationProperties.LabeledBy="{Binding ElementName=RepeatPassageCaption}" Width="160" Minimum="1" Maximum="5" TickFrequency="1" IsSnapToTickEnabled="True" HorizontalAlignment="Right" ValueChanged="SpeechOptionsChanged"/>
+</DockPanel>
+<DockPanel Margin="0,0,0,12">
+    <TextBlock x:Name="ShadowDelayCaption" Text="跟读停顿（秒）" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+    <TextBlock DockPanel.Dock="Right" Text="{Binding ElementName=ShadowDelay,Path=Value,StringFormat=F0}" Foreground="{DynamicResource IosBlueBrush}" TextAlignment="Right" Width="54"/>
+    <Slider Style="{StaticResource IosSliderStyle}" x:Name="ShadowDelay" AutomationProperties.LabeledBy="{Binding ElementName=ShadowDelayCaption}" Width="160" Minimum="0" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" HorizontalAlignment="Right" ValueChanged="SpeechOptionsChanged"/>
+</DockPanel>
+<Button Click="TryVoice_Click" Content="试听 / 停止" Style="{StaticResource IosMicroChipButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+<TextBlock x:Name="AccentSample" TextWrapping="Wrap" Foreground="{DynamicResource IosBlueBrush}" Margin="0,0,0,8"/>
+<DockPanel Margin="0,0,0,14">
+                                    <TextBlock x:Name="VoiceVolumeCaption" Text="朗读音量" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <Slider Style="{StaticResource IosSliderStyle}" x:Name="VoiceVolume" AutomationProperties.LabeledBy="{Binding ElementName=VoiceVolumeCaption}" Width="155" HorizontalAlignment="Right" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="SpeechOptionsChanged"/>
+                                </DockPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="EngineGroup" Tag="model|AI 模型 本机 兼容 端口 localhost 整句 切换 选择 翻译 离线 在线 云端 API 引擎 智谱 GLM Google 谷歌 Gemini Hydrogen 自定义 接口 地址 密钥 key 额度 限额" Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,14" Margin="0,0,0,11">
+                                <StackPanel>
+                                    <TextBlock Text="翻译引擎" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+<TextBlock x:Name="EngineSummary" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource IosBlueBrush}" Margin="0,0,0,10"/>
+<CheckBox x:Name="LocalLlmCheck"
+                                          Content="AI 整句翻译"
+                                          Style="{StaticResource IosToggleSwitchStyle}"
+                                          Margin="0,0,0,10"
+                                          Checked="LocalLlmCheck_Changed"
+                                          Unchecked="LocalLlmCheck_Changed"/>
+                                <Border Background="{DynamicResource IosWellFillBrush}" CornerRadius="10" Padding="3" Margin="0,0,0,10">
+                                    <UniformGrid Rows="1">
+                                    <RadioButton x:Name="BuiltInEngine" Content="内置" ToolTip="内置离线引擎" AutomationProperties.Name="内置离线引擎" Padding="2,6" Style="{StaticResource IosSegmentedRadioStyle}" Checked="EngineChanged"/>
+                                    <RadioButton x:Name="GeminiEngine" Content="Gemini" ToolTip="Google Gemini" AutomationProperties.Name="Google Gemini" Padding="2,6" Style="{StaticResource IosSegmentedRadioStyle}" Checked="GlmModeChanged"/>
+                                    <RadioButton x:Name="GlmEngine" Content="智谱" ToolTip="智谱在线" AutomationProperties.Name="智谱在线" Padding="2,6" Style="{StaticResource IosSegmentedRadioStyle}" Checked="GlmModeChanged"/>
+                                    <RadioButton x:Name="CustomEngine" Content="自定义" ToolTip="自定义 API" AutomationProperties.Name="自定义 API" Padding="2,6" Style="{StaticResource IosSegmentedRadioStyle}" Checked="GlmModeChanged"/>
+                                    <RadioButton x:Name="ExternalEngine" Content="本机" ToolTip="本机兼容接口" AutomationProperties.Name="本机兼容接口" Padding="2,6" Style="{StaticResource IosSegmentedRadioStyle}" Checked="EngineChanged"/>
+                                    </UniformGrid>
+                                </Border>
+<Border x:Name="LocalLlmConfigGrid" Margin="0,0,0,12" Padding="12" CornerRadius="12"
+                                            Background="{DynamicResource IosWellFillBrush}" IsEnabled="False" Visibility="Collapsed">
+                                        <StackPanel>
+                                            <TextBlock Text="本机接口地址" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBox x:Name="LlmEndpointBox" AutomationProperties.Name="本机接口地址" Margin="0,5,0,10"
+                                                     Background="{DynamicResource IosCardFillBrush}" Padding="8,6" BorderThickness="0"
+                                                     Foreground="{DynamicResource TextPrimaryBrush}" CaretBrush="{DynamicResource IosBlueBrush}"
+                                                     FontSize="12.5" TextChanged="LocalConfigChanged"/>
+                                            <TextBlock Text="模型 ID" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBox x:Name="LlmModelBox" AutomationProperties.Name="本机模型 ID" Margin="0,5,0,9"
+                                                     Background="{DynamicResource IosCardFillBrush}" Padding="8,6" BorderThickness="0"
+                                                     Foreground="{DynamicResource TextPrimaryBrush}" CaretBrush="{DynamicResource IosBlueBrush}"
+                                                     FontSize="12.5" TextChanged="LocalConfigChanged"/>
+                                            <DockPanel>
+                                                <Button x:Name="ApplyLocalConfig" DockPanel.Dock="Right" Content="应用" Style="{StaticResource IosPrimaryTileStyle}"
+                                                        Padding="15,6" Margin="7,0,0,0" Click="ApplyLocalConfig_Click"/>
+                                                <Button x:Name="RevertLocalConfig" DockPanel.Dock="Right" Content="还原" Style="{StaticResource IosMicroChipButtonStyle}"
+                                                        Background="{DynamicResource IosCardFillBrush}" Padding="10,6" Click="RevertLocalConfig_Click"/>
+                                                <TextBlock x:Name="LocalConfigHint" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"
+                                                           Margin="0,0,9,0" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </Border>
+                                    <Expander Style="{StaticResource SettingsDisclosure}" x:Name="GooglePanel" Header="Google Gemini · 密钥与额度" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,1,0,5" IsExpanded="False">
+                                        <Border Padding="12" CornerRadius="10" Margin="0,9,0,0" Background="{DynamicResource IosWellFillBrush}">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="获取密钥 ↗" Style="{StaticResource IosMicroChipButtonStyle}" Margin="6,0,0,0" Click="GeminiKeyPage_Click" ToolTip="在浏览器中打开 Google AI Studio"/>
+                                            <Button x:Name="GeminiTest" DockPanel.Dock="Right" Style="{StaticResource IosMicroChipButtonStyle}" Click="GeminiTest_Click" Content="测试一句" ToolTip="向 Google 发送一条内置日语例句，会占用一次请求"/>
+                                            <TextBlock Text="Google Gemini" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        </DockPanel>
+                                        <WrapPanel Margin="0,6,0,0">
+                                            <RadioButton x:Name="GeminiCarbon" Tag="carbon" Content="质量 · Carbon" Style="{StaticResource IosSegmentedRadioStyle}" Checked="GeminiTierChanged"/>
+                                            <RadioButton x:Name="GeminiHydrogen" Tag="hydrogen" Content="推荐 · Hydrogen" Style="{StaticResource IosSegmentedRadioStyle}" Checked="GeminiTierChanged"/>
+                                            <RadioButton x:Name="GeminiLite" Tag="lite" Content="节省 · Flash-Lite" Style="{StaticResource IosSegmentedRadioStyle}" Checked="GeminiTierChanged"/>
+                                        </WrapPanel>
+                                        <TextBlock x:Name="GeminiPrice" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock Text="使用 Google AI Studio 的密钥。保存后可先测试一句，再选择上方 Google Gemini 启用。在线时只发送原文、相关上下文和翻译要求，截图由本机识别。" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,7"/>
+                                        <DockPanel>
+                                            <Button x:Name="GeminiDelete" Foreground="{DynamicResource IosRedBrush}" DockPanel.Dock="Right" Style="{StaticResource IosMicroChipButtonStyle}" Click="GeminiDelete_Click" Content="删除密钥"/>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource IosMicroChipButtonStyle}" Click="GeminiSave_Click" Content="保存密钥" Margin="6,0"/>
+                                            <TextBlock DockPanel.Dock="Left" Text="API Key" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,6,0"/>
+                                            <PasswordBox x:Name="GeminiSecret" MaxLength="512" Padding="6,4" VerticalContentAlignment="Center" Background="{DynamicResource IosCardFillBrush}" Foreground="{DynamicResource TextPrimaryBrush}" CaretBrush="{DynamicResource IosBlueBrush}" BorderBrush="{DynamicResource IosHairlineBrush}" AutomationProperties.Name="Google Gemini API Key"/>
+                                        </DockPanel>
+                                        <WrapPanel Margin="0,8,0,0">
+                                            <TextBlock Text="每日请求上限" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,8,0"/>
+                                            <RadioButton x:Name="Limit100" Content="100" Tag="100" Style="{StaticResource IosSegmentedRadioStyle}" Checked="GeminiLimitChanged"/>
+                                            <RadioButton x:Name="Limit500" Content="500" Tag="500" Style="{StaticResource IosSegmentedRadioStyle}" Checked="GeminiLimitChanged"/>
+                                            <RadioButton x:Name="Limit2000" Content="2000" Tag="2000" Style="{StaticResource IosSegmentedRadioStyle}" Checked="GeminiLimitChanged"/>
+                                        </WrapPanel>
+                                        <TextBlock Text="仅统计本机请求，含测试和失败请求。达到上限、限流或超时后回退本地。Google 按用量计费，请在 AI Studio 核对余额。" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock x:Name="GeminiStatus" TextWrapping="Wrap" Foreground="{DynamicResource IosBlueBrush}" Margin="0,6,0,0"/>
+                                        <TextBlock x:Name="GeminiResult" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    </StackPanel>
+                                </Border>
+                                    </Expander>
+<Expander Style="{StaticResource SettingsDisclosure}" x:Name="GlmPanel" Header="智谱 GLM · 密钥与测试" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,1,0,5" IsExpanded="False">
+                                        <Border Padding="12" CornerRadius="10" Margin="0,9,0,0" Background="{DynamicResource IosWellFillBrush}">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Button x:Name="GlmTest" DockPanel.Dock="Right" Content="对比实测" Style="{StaticResource IosMicroChipButtonStyle}" Click="GlmTest_Click" ToolTip="只发送内置的日语测试样本，逐条对比智谱和本地模型"/>
+                                            <TextBlock Text="GLM-4.7-Flash" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        </DockPanel>
+                                        <TextBlock Text="在线时将原文、相关上下文及附加提示发给智谱，截图在本机识别。限流或超时自动回退本地。隐私模式禁用联网。对比实测仅发送内置日语例句。" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,7"/>
+                                        <DockPanel>
+                                            <Button x:Name="GlmDelete" Foreground="{DynamicResource IosRedBrush}" DockPanel.Dock="Right" Style="{StaticResource IosMicroChipButtonStyle}" Click="GlmDelete_Click" Content="删除密钥"/>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource IosMicroChipButtonStyle}" Click="GlmSave_Click" Content="保存密钥" Margin="6,0"/>
+                                            <TextBlock DockPanel.Dock="Left" Text="API Key" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,6,0"/>
+                                            <PasswordBox x:Name="GlmSecret" MaxLength="512" Padding="6,4" VerticalContentAlignment="Center" Background="{DynamicResource IosCardFillBrush}" Foreground="{DynamicResource TextPrimaryBrush}" CaretBrush="{DynamicResource IosBlueBrush}" BorderBrush="{DynamicResource IosHairlineBrush}" AutomationProperties.Name="智谱 API Key"/>
+                                        </DockPanel>
+                                        <TextBlock x:Name="GlmStatus" TextWrapping="Wrap" Foreground="{DynamicResource IosBlueBrush}" Margin="0,6,0,0"/>
+                                        <TextBox x:Name="GlmReport" AutomationProperties.Name="在线对比结果" Visibility="Collapsed" MinHeight="78" MaxHeight="230" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Foreground="{DynamicResource TextPrimaryBrush}" Background="{DynamicResource IosCardFillBrush}" BorderThickness="0" Padding="6" Margin="0,6,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                    </Expander>
+<Expander Style="{StaticResource SettingsDisclosure}" x:Name="CustomPanel" Header="自定义 API · 地址与密钥" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,1,0,5" IsExpanded="False">
+                                        <Border x:Name="CustomCard" Padding="12" CornerRadius="10" Margin="0,9,0,0" Background="{DynamicResource IosWellFillBrush}">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Button x:Name="CustomTest" DockPanel.Dock="Right" Content="测试一句" Style="{StaticResource IosMicroChipButtonStyle}" Click="CustomTest_Click" ToolTip="只发送一条内置日语例句，服务商可能收费"/>
+                                            <TextBlock Text="自定义 API" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        </DockPanel>
+                                        <TextBlock Text="支持 OpenAI 兼容的 Chat Completions 接口。填写 HTTPS 基础地址或完整请求地址，密钥将绑定到该地址。" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,8"/>
+                                        <Grid>
+                                            <Grid.Resources>
+                                                <Style TargetType="Label">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                                    <Setter Property="Padding" Value="0,5,10,0"/>
+                                                </Style>
+                                                <Style TargetType="TextBox">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                                    <Setter Property="Background" Value="{DynamicResource IosCardFillBrush}"/>
+                                                    <Setter Property="CaretBrush" Value="{DynamicResource IosBlueBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource IosHairlineBrush}"/>
+                                                    <Setter Property="Padding" Value="6,4"/>
+                                                    <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                                </Style>
+                                            </Grid.Resources>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                            <Label x:Name="CustomAddressCaption" Target="{Binding ElementName=CustomAddress}">接口地址</Label>
+                                            <TextBox x:Name="CustomAddress" AutomationProperties.LabeledBy="{Binding ElementName=CustomAddressCaption}" Grid.Column="1" MaxLength="2048" ToolTip="例如 https://api.example.com/v1，地址中请勿填写密钥" TextChanged="CustomDraftChanged"/>
+                                            <Label Grid.Row="1" x:Name="CustomModelsCaption" Target="{Binding ElementName=CustomModels}" Margin="0,6,0,0">模型名</Label>
+                                            <TextBox x:Name="CustomModels" AutomationProperties.LabeledBy="{Binding ElementName=CustomModelsCaption}" Grid.Column="1" Grid.Row="1" Margin="0,6,0,0" AcceptsReturn="True" MaxLength="2400" MaxHeight="90" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" TextChanged="CustomDraftChanged"/>
+                                            <Label Grid.Row="2" x:Name="CustomSecretCaption" Target="{Binding ElementName=CustomSecret}" Margin="0,6,0,0">API Key</Label>
+                                            <PasswordBox x:Name="CustomSecret" AutomationProperties.LabeledBy="{Binding ElementName=CustomSecretCaption}" Grid.Row="2" Grid.Column="1" Margin="0,6,0,0" MaxLength="2048" Padding="6,4" VerticalContentAlignment="Center" Background="{DynamicResource IosCardFillBrush}" Foreground="{DynamicResource TextPrimaryBrush}" CaretBrush="{DynamicResource IosBlueBrush}" BorderBrush="{DynamicResource IosHairlineBrush}" PasswordChanged="CustomDraftChanged"/>
+                                        </Grid>
+                                        <TextBlock Text="多个模型名用逗号或换行分隔。只改模型名时，密钥可留空。保存后可在翻译页直接切换。" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,6"/>
+                                        <DockPanel>
+                                            <Button x:Name="CustomDelete" Foreground="{DynamicResource IosRedBrush}" DockPanel.Dock="Right" Content="删除配置" Style="{StaticResource IosMicroChipButtonStyle}" Click="CustomDelete_Click"/>
+                                            <Button DockPanel.Dock="Right" Content="保存配置" Margin="6,0" Style="{StaticResource IosMicroChipButtonStyle}" Click="CustomSave_Click"/>
+                                            <TextBlock x:Name="CustomStatus" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource IosBlueBrush}"/>
+                                        </DockPanel>
+                                        <TextBlock x:Name="CustomResult" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                                    </Expander>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="LocalGroup" Tag="model|模型 本地 离线资源 下载 空间 占用 校验 完整性 扩展包 运行库 JManga Qwen GGUF CPU GPU 加载 内存 释放 空闲 安装 硬件 推理 设备 线程 分配 用途 默认 模型路由 性能 参数 提示词 温度 兼容 接口" Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,14" Margin="0,0,0,11">
+                                <StackPanel>
+                                <Border Background="{DynamicResource IosWellFillBrush}" CornerRadius="12" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <Button x:Name="ResourceHeader" Click="ToggleResources" Style="{StaticResource SettingsRow}" Padding="12,12" AutomationProperties.Name="展开或收起离线资源">
+                                            <DockPanel>
+                                                <Path x:Name="ResourceChevron" DockPanel.Dock="Right" Stroke="{DynamicResource TextSecondaryBrush}"
+                                                    Data="M 0,0 L 4,4 0,8" StrokeThickness="1.6" StrokeLineJoin="Round"
+                                                    Margin="2,0" VerticalAlignment="Center" RenderTransformOrigin=".5,.5"/>
+                                                <TextBlock DockPanel.Dock="Right" x:Name="ResourceSummary" Text="查看与校验" VerticalAlignment="Center" Margin="6,0,9,0" Foreground="{DynamicResource IosBlueBrush}"/>
+                                                <TextBlock Text="离线资源" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Button>
+                                        <StackPanel x:Name="ResourcePanel" Visibility="Collapsed" Margin="10,0,10,12">
+                                            <Border CornerRadius="10" Background="{DynamicResource IosCardFillBrush}">
+                                                <StackPanel x:Name="ResourceRows"/>
+                                            </Border>
+                                            <TextBlock x:Name="ResourceHint" Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,8" TextWrapping="Wrap" LineHeight="18"/>
+                                            <WrapPanel>
+                                                <Button x:Name="UseExpansion" Content="立即使用" Visibility="Collapsed" Click="UseExpansion_Click" Style="{StaticResource IosPrimaryTileStyle}" Margin="0,0,6,4"/>
+                                                <Button x:Name="VerifyResources" Content="校验完整性" Click="VerifyResourcesClick" Style="{StaticResource IosMicroChipButtonStyle}"/>
+                                                <Button x:Name="InstallExpansion" Content="导入扩展包…" Click="InstallExpansion_Click" Style="{StaticResource IosMicroChipButtonStyle}" Margin="6,0,0,0"/>
+                                                <Button x:Name="MangaPack" Content="安装 JManga" Click="ChangePack" Style="{StaticResource IosMicroChipButtonStyle}" Margin="6,0"/>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                    <Border x:Name="ModelCenter" Padding="12" CornerRadius="10" Background="{DynamicResource IosWellFillBrush}" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="释放" ToolTip="停止本地推理并释放内存" Click="UnloadModel_Click" Style="{StaticResource IosMicroChipButtonStyle}"/>
+                                            <Button DockPanel.Dock="Right" Content="查看占用" Click="ShowUsage" Style="{StaticResource IosMicroChipButtonStyle}" Margin="0,0,6,0"/>
+                                            <TextBlock Text="本地模型" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="15"/>
+                                        </DockPanel>
+                                        <TextBlock x:Name="ModelState" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,10" TextWrapping="Wrap"/>
+                                        <Border Background="{DynamicResource IosCardFillBrush}" CornerRadius="10" Padding="3">
+                                            <UniformGrid Rows="1" x:Name="Preferences"/>
+                                        </Border>
+                                        <TextBlock x:Name="ModelInfo" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="18" Margin="2,6,2,0"/>
+                                        <TextBlock Text="全局默认 · 切换后清除分项指定" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,10,0,4"/>
+                                        <StackPanel x:Name="ModelOptions"/>
+                                        <WrapPanel Margin="0,8">
+                                            <Button Content="引用已有 GGUF…" Click="SelectModel_Click" Style="{StaticResource IosPillButtonStyle}" Margin="0,0,8,0"/>
+                                            <Button x:Name="InstallModel" Content="安装副本…" Click="InstallModel_Click" Style="{StaticResource IosMicroChipButtonStyle}" Margin="0,0,6,0"/>
+                                            <Button x:Name="RemoveModel" Content="移除副本" Click="RemoveModel_Click" Style="{StaticResource IosMicroChipButtonStyle}" Margin="0,0,6,0"/>
+                                            <Button Content="恢复自动" ToolTip="卸载当前模型并取消手动引用，保留模型文件" Click="ResetModel_Click" Style="{StaticResource IosMicroChipButtonStyle}" Margin="0,0,6,0"/>
+                                            <Button Content="校验模型" Click="VerifyModel_Click" Style="{StaticResource IosMicroChipButtonStyle}"/>
+                                        </WrapPanel>
+
+                                        <Expander x:Name="ModelAssignment" Style="{StaticResource SettingsDisclosure}" Header="按用途分配模型" Margin="0,4,0,5">
+                                        <Border Background="{DynamicResource IosCardFillBrush}" CornerRadius="10" Margin="0,8,0,0">
+                                            <StackPanel x:Name="RouteOptions"/>
+                                        </Border>
+                                        </Expander>
+                                        <Expander x:Name="DeviceOptions" Style="{StaticResource SettingsDisclosure}" Header="推理设备与内存释放">
+                                            <StackPanel Margin="4,2">
+                                        <DockPanel Margin="0,12,0,4">
+                                            <TextBlock Text="推理设备" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <RadioButton x:Name="DeviceAuto" Content="自动" Style="{StaticResource IosSegmentedRadioStyle}" Checked="EngineChanged"/>
+                                                <RadioButton x:Name="DeviceCpu" Content="CPU" Style="{StaticResource IosSegmentedRadioStyle}" Checked="EngineChanged"/>
+                                                <RadioButton x:Name="DeviceGpu" Content="GPU" Style="{StaticResource IosSegmentedRadioStyle}" Checked="EngineChanged"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <DockPanel Margin="0,8">
+                                            <TextBlock x:Name="CpuThreadsCaption" Text="CPU 线程（0 为自动）" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding ElementName=CpuThreads,Path=Value}" Width="30" TextAlignment="Right" Foreground="{DynamicResource IosBlueBrush}"/>
+                                            <Slider Style="{StaticResource IosSliderStyle}" x:Name="CpuThreads" AutomationProperties.LabeledBy="{Binding ElementName=CpuThreadsCaption}" Minimum="0" IsSnapToTickEnabled="True" TickFrequency="1" Width="120" HorizontalAlignment="Right" ValueChanged="EngineChanged"/>
+                                        </DockPanel>
+                                        <DockPanel Margin="0,4">
+                                            <TextBlock x:Name="IdleTimeCaption" Text="空闲释放（分钟）" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding ElementName=IdleTime,Path=Value}" Width="30" TextAlignment="Right" Foreground="{DynamicResource IosBlueBrush}"/>
+                                            <Slider Style="{StaticResource IosSliderStyle}" x:Name="IdleTime" AutomationProperties.LabeledBy="{Binding ElementName=IdleTimeCaption}" Minimum="1" Maximum="30" IsSnapToTickEnabled="True" TickFrequency="1" Width="120" HorizontalAlignment="Right" ValueChanged="EngineChanged"/>
+                                        </DockPanel>
+                                            </StackPanel>
+                                        </Expander>
+                                    </StackPanel>
+                                </Border>
+                                    <Expander x:Name="GenerationOptions" Style="{StaticResource SettingsDisclosure}" Header="高级参数 · 附加要求也用于在线翻译" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8">
+                                    <StackPanel Margin="6" TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
+                                        <StackPanel.Resources>
+                                            <Style TargetType="TextBox">
+                                                <Setter Property="Background" Value="{DynamicResource IosWellFillBrush}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                                <Setter Property="CaretBrush" Value="{DynamicResource IosBlueBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource IosHairlineBrush}"/>
+                                                <Setter Property="Padding" Value="6,4"/>
+                                            </Style>
+                                        </StackPanel.Resources>
+                                        <TextBlock Text="附加翻译要求" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="CustomPrompt" AutomationProperties.Name="附加翻译要求" MaxLength="1200" TextWrapping="Wrap" MinHeight="40" ToolTip="附加翻译要求，留空恢复默认"/>
+                                        <WrapPanel Margin="0,6">
+                                            <TextBlock Text="温度 0–1 " VerticalAlignment="Center"/>
+                                            <TextBox x:Name="TemperatureBox" Width="58" AutomationProperties.Name="温度"/>
+                                            <TextBlock Text="  Top P 0.05–1 " VerticalAlignment="Center"/>
+                                            <TextBox x:Name="TopPBox" Width="58" AutomationProperties.Name="Top P" Margin="0,0,6,0"/>
+                                            <Button Content="应用参数" Click="ApplyParams" Style="{StaticResource IosMicroChipButtonStyle}"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Expander>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="TermsGroup" Tag="terms|术语 词条 翻译风格 游戏 小说 直译 上下文 译名 前文" Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,14" Margin="0,0,0,11">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,8">
+                                    <Button Content="清空上下文" DockPanel.Dock="Right" Style="{StaticResource IosMicroChipButtonStyle}" Click="ClearContext_Click"/>
+                                    <TextBlock x:Name="LanguageStyleHeading" Text="翻译风格与术语" FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                </DockPanel>
+<UniformGrid x:Name="StyleOptions" Rows="1" Margin="0,2,0,10" Background="{DynamicResource IosWellFillBrush}"/>
+<CheckBox x:Name="ContextCheck" Content="联系前文翻译 · 游戏、漫画和小说" Style="{StaticResource IosToggleSwitchStyle}" Checked="ContextChanged" Unchecked="ContextChanged"/>
+<TextBlock Text="仅在内存中保留近期对话。隐私模式停用上下文。更换作品时可手动清空。" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,12"/>
+<TextBlock Text="固定译名 · 每行写 原词=译名，可选用 zh:、ja: 或 en: 指定目标语言。" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"/>
+<TextBox x:Name="GlossaryBox" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="82" Margin="0,6,0,6" Padding="8" MaxLength="16000" Background="{DynamicResource IosWellFillBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource IosHairlineBrush}" CaretBrush="{DynamicResource IosBlueBrush}" AutomationProperties.Name="固定译名"/>
+<DockPanel Margin="0,0,0,16">
+                                    <Button DockPanel.Dock="Right" Content="保存译名" Style="{StaticResource IosPillButtonStyle}" Click="SaveGlossary_Click"/>
+                                    <TextBlock Text="例如 zh:アリス=爱丽丝" VerticalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                </DockPanel>
+                                <!-- Optional Local LLM Bridge -->
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="DictGroup" Tag="terms|词库 词典 导入 目录 自定义 热重载" Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,14" Margin="0,0,0,11">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="离线三语词库 &amp; 热更新" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="12.5" FontWeight="SemiBold"/>
+                                        <TextBlock x:Name="DictStatsText" Text="加载中..." Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="11" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <Button Content="打开词库目录" Style="{StaticResource IosMicroChipButtonStyle}" Margin="0,0,6,0" Click="OpenUserDictDir_Click"/>
+                                        <Button Content="热重载" Style="{StaticResource IosMicroChipButtonStyle}" Click="ReloadUserDicts_Click"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="AboutGroup" Tag="top|版本 退出 关闭 关于 以太 Ether 诊断 反馈 故障" Background="{DynamicResource IosCardFillBrush}" CornerRadius="{StaticResource CardCorner}" Padding="16,14" Margin="0,0,0,11">
+                                <StackPanel>
+                                    <DockPanel LastChildFill="True">
+                                        <Button DockPanel.Dock="Right" Content="退出程序" Click="ExplicitExit_Click"
+                                                Foreground="{DynamicResource IosRedBrush}" Style="{StaticResource PlainAction}"/>
+                                        <TextBlock Text="{x:Static product:App.DisplayName}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    </DockPanel>
+                                    <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,4,0,10"
+                                               TextWrapping="Wrap" Text="{Binding ElementName=HotkeyStatusText,Path=Text}"/>
+                                    <Button Content="导出诊断摘要…" HorizontalAlignment="Left" Style="{StaticResource IosMicroChipButtonStyle}" Click="ExportDiagnostic_Click" ToolTip="只保存在本机，不含原文、截图、路径或密钥"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="SettingsNoMatch" Text="没有匹配的设置，试试「字幕」或「语音」" Margin="14,20" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+
+            <Grid Panel.ZIndex="10" x:Name="GuideLayer" Grid.Row="1" Grid.RowSpan="3" Background="{DynamicResource IosGlassTintBrush}" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+                <ScrollViewer x:Name="GuideScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalContentAlignment="Center">
+                <Border Margin="20" Padding="24" CornerRadius="18" Background="{DynamicResource IosCardFillBrush}" BorderThickness="1" BorderBrush="{DynamicResource IosHairlineBrush}" VerticalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock x:Name="GuideStep" Foreground="{DynamicResource IosBlueBrush}" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="GuideTitle" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="23" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,14,0,10"/>
+                        <TextBlock x:Name="GuideDetail" FontSize="13" TextWrapping="Wrap" LineHeight="23" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,16"/>
+                        <Border x:Name="GuideOptions" CornerRadius="10" Background="{DynamicResource SoftFill}" Padding="3" Margin="0,0,0,18"><UniformGrid x:Name="GuideChoices" Columns="3"/></Border>
+                        <DockPanel>
+                            <Button x:Name="GuideBack" Content="上一步" DockPanel.Dock="Left" Style="{StaticResource PlainAction}" Click="GuideBack_Click" Margin="0,0,6,0"/>
+                            <Button Content="跳过" HorizontalAlignment="Left" Style="{StaticResource IosMicroChipButtonStyle}" Click="SkipGuide_Click"/>
+                            <Button x:Name="GuideNext" HorizontalAlignment="Right" Padding="16,7" MinHeight="32" Style="{StaticResource IosPrimaryTileStyle}" Click="NextGuide_Click"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+                </ScrollViewer>
+            </Grid>
+                    <Border Grid.Row="3" Width="322" Height="44" Background="{DynamicResource DockGlass}" CornerRadius="22" IsHitTestVisible="False">
+                        <Border.Effect><DropShadowEffect Color="#162638" BlurRadius="10" ShadowDepth="2" Direction="270" Opacity=".13"/></Border.Effect>
+                    </Border>
+                    <Border Grid.Row="3" Width="322" Height="44" Padding="4" CornerRadius="22">
+                        <Grid>
+                            <!-- Sliding Frosted Active Pill -->
+                            <Border x:Name="NavSlidingPill"
+                                    Width="1"
+                                    Height="36"
+                                    HorizontalAlignment="Left"
+                                    Background="{DynamicResource SelectedFill}"
+                                    CornerRadius="18">
+                                <Border.RenderTransform>
+                                    <TranslateTransform x:Name="NavPillSlide" X="0"/>
+                                </Border.RenderTransform>
+                            </Border>
+
+                            <Grid x:Name="NavSlots" SizeChanged="NavSlots_SizeChanged">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Column="0" Style="{StaticResource DockItem}" Click="NavHome_Click" AutomationProperties.Name="翻译">
+                                    <StackPanel>
+                                        <Path Data="M2 5H14M8 2V5M11 5Q10 13 2 16M5 8Q7 12 11 14M11 21L16 8L21 21M13 17H19" Width="16" Height="16" Stretch="Uniform" Stroke="{Binding Foreground,ElementName=NavHomeText}" StrokeThickness="1.35" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="NavHomeText" Text="翻译" MaxWidth="74" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Margin="0,1,0,0" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="1" Style="{StaticResource DockItem}" Click="NavHistory_Click" AutomationProperties.Name="历史">
+                                    <StackPanel>
+                                        <Path Data="{StaticResource IconHistoryGeo}" Width="16" Height="16" Stretch="Uniform" Stroke="{Binding Foreground,ElementName=NavHistoryText}" StrokeThickness="1.35" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="NavHistoryText" Text="历史" MaxWidth="74" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Margin="0,1,0,0" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="2" Style="{StaticResource DockItem}" Click="NavVocab_Click" AutomationProperties.Name="生词">
+                                    <StackPanel>
+                                        <Path Data="M0,1 Q4,0 8,2 Q12,0 16,1 L16,13 Q12,12 8,14 Q4,12 0,13 Z M8,2 L8,14" Width="16" Height="16" Stretch="Uniform" Stroke="{Binding Foreground,ElementName=NavVocabText}" StrokeThickness="1.35" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="NavVocabText" Text="生词 0" MaxWidth="74" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Margin="0,1,0,0" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="3" Style="{StaticResource DockItem}" Click="NavSettings_Click" AutomationProperties.Name="设置">
+                                    <StackPanel>
+                                        <Path Data="M9 4L10 2H14L15 4L17 5L19 4L21 7L20 9L21 11L23 12V15L21 16L20 18L21 20L18 22L16 21L14 22L13 24H10L9 22L7 21L5 22L2 19L3 17L2 15L0 14V11L2 10L3 8L2 6L5 4L7 5Z M15.5 13 A4 4 0 1 1 7.5 13 A4 4 0 1 1 15.5 13" Width="16" Height="16" Stretch="Uniform" Stroke="{Binding Foreground,ElementName=NavSettingsText}" StrokeThickness="1.35" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="NavSettingsText" Text="设置" MaxWidth="74" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Margin="0,1,0,0" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Grid>
+                    </Border>
+            <Border x:Name="NoticeSurface" Grid.Row="2" MaxWidth="520" Margin="15,2,15,2" Padding="11,3,6,3"
+                    Visibility="Collapsed" Background="{DynamicResource MenuSurface}" BorderBrush="{DynamicResource IosHairlineBrush}"
+                    BorderThickness="1" CornerRadius="14" HorizontalAlignment="Center" VerticalAlignment="Bottom">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" x:Name="DismissNotice" Style="{StaticResource IosIconGhostButtonStyle}" Padding="7,6" AutomationProperties.Name="关闭提示" ToolTip="关闭提示" Click="DismissNotice_Click">
+                        <Path Data="{StaticResource IconCloseGeo}" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.5" Width="10" Height="10" Stretch="Uniform"/>
+                    </Button>
+                    <Button x:Name="NoticeAction" DockPanel.Dock="Right" Style="{StaticResource PlainAction}" Margin="8,0,1,0" Click="NoticeAction_Click"/>
+                    <TextBlock x:Name="NoticeText" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12.5"
+                               TextWrapping="Wrap" LineHeight="18" MaxHeight="54" AutomationProperties.LiveSetting="Polite"/>
+                </DockPanel>
+            </Border>
+            <!-- Minimal Footer -->
+            <Border Grid.Row="2" Padding="18,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Visibility, ElementName=NoticeSurface}" Value="Visible">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <DockPanel VerticalAlignment="Center">
+                    <TextBlock TextTrimming="CharacterEllipsis" MaxWidth="305" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" x:Name="StatusBarLeftText" Text="就绪" Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="11.5" VerticalAlignment="Center"/>
+                    <Button x:Name="UndoVocab" DockPanel.Dock="Right" Style="{StaticResource PlainAction}" Content="撤销删除" Visibility="Collapsed" Padding="7,0" FontSize="11" Click="UndoVocab_Click"/>
+                    <TextBlock DockPanel.Dock="Right" Visibility="Collapsed" x:Name="HotkeyStatusText" Text="热键检测中..." Foreground="{DynamicResource TextTertiaryBrush}" FontFamily="{StaticResource AppCjkFont}" FontSize="10.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="HomeRuntime" MaxWidth="216" TextTrimming="CharacterEllipsis" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource IosBlueBrush}" HorizontalAlignment="Right" Visibility="{Binding ElementName=HomeView,Path=Visibility}"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

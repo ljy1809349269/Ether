@@ -1,0 +1,113 @@
+{
+  "Models": [
+    {
+      "File": "Qwen3.5-2B-Q4_K_M.gguf",
+      "Sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+      "Edition": "Standard",
+      "Rank": 1
+    },
+    {
+      "File": "Qwen3.5-4B-Q4_K_M.gguf",
+      "Bytes": 2740937888,
+      "Sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+      "Edition": "Pro",
+      "Rank": 0
+    },
+    {
+      "File": "HY-MT1.5-1.8B-Q4_K_M.gguf",
+      "Sha256": "4383ac0c3c8e476de98ff979c2a3f069f8c4fb385e7860cf2d28da896cc477c7",
+      "Edition": null,
+      "Rank": 100
+    },
+    {
+      "File": "Qwen3-1.7B-Q4_K_M.gguf",
+      "Sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897",
+      "Edition": null,
+      "Rank": 3
+    },
+    {
+      "File": "Qwen3-4B-Q4_K_M.gguf",
+      "Sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+      "Edition": null,
+      "Rank": 4
+    },
+    {
+      "File": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "Sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+      "Edition": null,
+      "Rank": 2
+    }
+  ],
+  "Voices": [
+    {
+      "Id": 2,
+      "File": "0.vvm",
+      "Label": "女声 · 四国めたん",
+      "Credit": "VOICEVOX:四国めたん"
+    },
+    {
+      "Id": 11,
+      "File": "4.vvm",
+      "Label": "男声 · 玄野武宏",
+      "Credit": "VOICEVOX:玄野武宏"
+    }
+  ],
+  "Scenes": [
+    {
+      "Id": "Auto",
+      "Name": "智能翻译",
+      "Guidance": "单词查词典，整句用模型翻译，自动适配网页与文档",
+      "Prompt": "根据语境选择合适的语体。",
+      "MaxTokens": 512
+    },
+    {
+      "Id": "Quick",
+      "Name": "划词",
+      "Guidance": "单词查本地词典，整句在启用内置模型时翻译",
+      "Prompt": "",
+      "MaxTokens": 0
+    },
+    {
+      "Id": "Game",
+      "Name": "游戏字幕",
+      "Guidance": "增强字幕对比度，减少动态效果",
+      "Prompt": "译为简洁游戏台词，保留专名、技能、数值与占位符。",
+      "MaxTokens": 256
+    },
+    {
+      "Id": "Manga",
+      "Name": "漫画阅读",
+      "Guidance": "日英竖排支持整页分组，复杂分镜请逐个框选气泡",
+      "Prompt": "使用漫画对白语气，区分拟声词和旁白，保留人物口吻。",
+      "MaxTokens": 512
+    },
+    {
+      "Id": "Novel",
+      "Name": "小说",
+      "Guidance": "保留段落与人物称呼",
+      "Prompt": "译为连贯的小说文字，保留原文分段、引号和称呼，勿增删情节。",
+      "MaxTokens": 2048
+    },
+    {
+      "Id": "Web",
+      "Name": "网页",
+      "Guidance": "保留链接和话题标签",
+      "Prompt": "识别网络梗、缩写和反讽，保留链接、用户名及标签。",
+      "MaxTokens": 1024
+    },
+    {
+      "Id": "Technical",
+      "Name": "专业",
+      "Guidance": "保留代码、模型名和提示词权重",
+      "Prompt": "准确翻译技术资料，保留代码、节点名、模型名、提示词权重、下划线和路径。",
+      "MaxTokens": 1536
+    }
+  ],
+  "WebApps": [
+    "chrome",
+    "firefox",
+    "msedge",
+    "brave",
+    "discord"
+  ]
+}

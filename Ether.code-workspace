@@ -1,0 +1,7 @@
+{
+  "folders": [{ "name": "以太 Ether", "path": "." }],
+  "settings": {
+    "files.exclude": { "**/.packages": true, "src/bin": true, "src/obj": true },
+    "search.exclude": { "releases": true, "src/data": true, ".packages": true }
+  }
+}

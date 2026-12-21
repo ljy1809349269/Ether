@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.2</FileVersion>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Ether</AssemblyName>
+    <Product>以太 Ether</Product>
+    <AssemblyTitle>以太 Ether</AssemblyTitle>
+    <RootNamespace>Ether</RootNamespace>
+    <ApplicationIcon>Assets\Icons\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources/offline-files.tsv" LogicalName="offline-files.tsv" />
+    <EmbeddedResource Include="Resources/catalog.json" LogicalName="catalog.json" />
+    <EmbeddedResource Include="Resources/everyday.tsv" LogicalName="everyday.tsv" />
+    <EmbeddedResource Include="Resources/art.tsv" LogicalName="art.tsv" />
+    <EmbeddedResource Include="Resources/terms.tsv" LogicalName="terms.tsv" />
+    <Resource Include="Assets\Icons\*.png" />
+    <Resource Include="Assets\Icons\app.ico" />
+    <None Include="NativeCapture/EtherCapture.dll" Link="EtherCapture.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Remove="Tests/**" />
+    <Compile Remove="Tests/**/*.cs" />
+    <InternalsVisibleTo Include="Ether.Tests" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="RapidOcrNet" Version="4.2.0" />
+  </ItemGroup>
+
+</Project>

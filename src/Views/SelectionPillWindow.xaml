@@ -1,0 +1,33 @@
+<Window FontFamily="{StaticResource AppCjkFont}"
+        x:Class="Ether.Views.SelectionPillWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        Width="42"
+        Height="42">
+    <Grid x:Name="PillRoot" RenderTransformOrigin="0.5,0.5" Opacity="0" Cursor="Hand"
+          MouseLeftButtonDown="PillRoot_MouseLeftButtonDown"
+          MouseEnter="PillRoot_MouseEnter"
+          MouseLeave="PillRoot_MouseLeave">
+        <Grid.RenderTransform>
+            <ScaleTransform x:Name="PillScale" ScaleX="0.82" ScaleY="0.82"/>
+        </Grid.RenderTransform>
+
+        <Image Source="pack://application:,,,/Assets/Icons/pill_icon.png"
+               Width="34"
+               Height="34"
+               Stretch="Uniform"
+               RenderOptions.BitmapScalingMode="HighQuality"
+               ToolTip="点击翻译选中文字">
+            <Image.Effect>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.38" Color="#000000"/>
+            </Image.Effect>
+        </Image>
+    </Grid>
+</Window>
